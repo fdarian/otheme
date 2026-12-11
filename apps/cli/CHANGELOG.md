@@ -1,5 +1,15 @@
 # otheme
 
+## 0.3.0
+
+### Minor Changes
+
+- 5982455: Apply `otheme set` targets in parallel. Each target's output prints as one block when it finishes, under a single spinner listing the targets still running.
+
+### Patch Changes
+
+- 5365df5: Write `~/.config/otheme/generated/nvim.lua` into the `init.lua` block instead of the expanded `$HOME` path, so an `init.lua` shared across machines through a dotfiles repo no longer changes on each one.
+
 ## 0.2.3
 
 ### Patch Changes
