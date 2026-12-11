@@ -22,10 +22,13 @@ const nvimInitVimPath = (home: string, path: Path.Path): string =>
 const OTHEME_BLOCK_START_PREFIX = '-- >>> otheme:';
 const OTHEME_BLOCK_END = '-- <<< otheme <<<';
 
-const othemeInitLuaBlock = (generatedPath: string): string =>
-  `-- >>> otheme: auto-generated — do NOT edit this block. otheme locates and >>>
+// Tilde, not the expanded $HOME: init.lua is often a dotfiles-repo symlink
+// shared across machines, so an absolute path would dirty it on each one.
+const GENERATED_NVIM_LUA_TILDE_PATH = '~/.config/otheme/generated/nvim.lua';
+
+const OTHEME_INIT_LUA_BLOCK = `-- >>> otheme: auto-generated — do NOT edit this block. otheme locates and >>>
 -- >>> replaces it by matching these markers; manual edits are overwritten. >>>
-pcall(dofile, vim.fn.expand("${generatedPath}"))
+pcall(dofile, vim.fn.expand("${GENERATED_NVIM_LUA_TILDE_PATH}"))
 -- <<< otheme <<<`;
 
 /**
@@ -116,8 +119,7 @@ const patchNvimInitLua = (home: string) =>
     const path = yield* Path.Path;
     const initLuaPath = nvimInitLuaPath(home, path);
     const initVimPath = nvimInitVimPath(home, path);
-    const genPath = generatedNvimLuaPath(home, path);
-    const block = othemeInitLuaBlock(genPath);
+    const block = OTHEME_INIT_LUA_BLOCK;
 
     const initLuaExists = yield* fs.exists(initLuaPath);
     const initVimExists = yield* fs.exists(initVimPath);
@@ -184,8 +186,7 @@ export const nvimAdapter: TargetAdapter = {
       return missingTargetPlan(theme, 'nvim');
     }
 
-    // Use a placeholder home for plan display
-    const genPath = '~/.config/otheme/generated/nvim.lua';
+    const genPath = GENERATED_NVIM_LUA_TILDE_PATH;
 
     return {
       commands: [
